@@ -1,0 +1,229 @@
+definitions:
+  models.CreateSubscriptionRequest:
+    description: Request body for creating subscription
+    properties:
+      cost_per_month:
+        example: 1299
+        minimum: 0
+        type: integer
+      end_date:
+        example: 02-2025
+        type: string
+      service_name:
+        example: SberZvuk
+        type: string
+      start_date:
+        example: 01-2025
+        type: string
+      user_id:
+        example: f6e5d4c3-b2a1-1234-dcba-fe0987654321
+        type: string
+    required:
+    - cost_per_month
+    - service_name
+    - start_date
+    - user_id
+    type: object
+  models.Subscription:
+    description: User's subscription information
+    properties:
+      cost_per_month:
+        example: 1299
+        type: integer
+      end_date:
+        example: 02-2025
+        type: string
+      id:
+        example: a1b2c3d4-e5f6-1234-abcd-ef1234567890
+        type: string
+      service_name:
+        example: SberZvuk
+        type: string
+      start_date:
+        example: 01-2025
+        type: string
+      user_id:
+        example: f6e5d4c3-b2a1-1234-dcba-fe0987654321
+        type: string
+    type: object
+  models.SummaryCost:
+    description: Summary of subscription costs
+    properties:
+      total_cost:
+        example: 2599
+        type: integer
+    type: object
+  models.UpdateSubscriptionRequest:
+    description: Request body for updating a subscription
+    properties:
+      cost_per_month:
+        example: 2599
+        minimum: 0
+        type: integer
+      end_date:
+        example: 03-2025
+        type: string
+      service_name:
+        example: SberPrime
+        type: string
+      start_date:
+        example: 02-2025
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/subscriptions:
+    get:
+      description: Get a list of subscriptions with optional filtering
+      parameters:
+      - description: Filter by UserID
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by Service Name
+        in: query
+        name: service_name
+        type: string
+      - description: Filter by start date (MM-YYYY)
+        in: query
+        name: start_date
+        type: string
+      - description: Filter by end date (MM-YYYY)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Subscription'
+            type: array
+      summary: List subscriptions
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Create a new subscription for user
+      parameters:
+      - description: Subscription data
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Subscription'
+        "400":
+          description: Bad Request
+        "500":
+          description: Internal Server Error
+      summary: Create a new subscription
+      tags:
+      - subscriptions
+  /api/v1/subscriptions/{id}:
+    delete:
+      description: Delete a subscription by ID
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      summary: Delete a subscription
+      tags:
+      - subscriptions
+    get:
+      description: Get subscription details by its ID
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Subscription'
+        "400":
+          description: Bad Request
+        "404":
+          description: Not Found
+        "500":
+          description: Internal Server Error
+      summary: Get a subscription by ID
+      tags:
+      - subscriptions
+    put:
+      consumes:
+      - application/json
+      description: Update an existing subscription
+      parameters:
+      - description: Subscription ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Subscription update data
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+      summary: Update a subscription
+      tags:
+      - subscriptions
+  /api/v1/subscriptions/cost:
+    get:
+      description: Calculate the total monthly cost of subscriptions with optional
+        filters
+      parameters:
+      - description: Filter by User ID
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by Service Name
+        in: query
+        name: service_name
+        type: string
+      - description: Filter by start date (MM-YYYY)
+        in: query
+        name: start_date
+        type: string
+      - description: Filter by end date (MM-YYYY)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SummaryCost'
+      summary: Calculate total cost of subscriptions
+      tags:
+      - subscriptions
+swagger: "2.0"
